@@ -1,8 +1,7 @@
 # Events Knowledge Assistant (prototype)
 
-A small assistant that answers questions from five sample company documents, cites the
+A small assistant that answers questions from five fictional company documents, cites the
 source file for every fact, and says so when the answer is not in the documents.
-Built for the AI Engineering Intern take-home assessment (Part D).
 
 ## How it works
 - **Index:** `ingest.py` reads the text files in `docs/`, splits them into chunks, embeds
@@ -19,18 +18,18 @@ Built for the AI Engineering Intern take-home assessment (Part D).
    For Gemini also set `OPENAI_BASE_URL` to Google's OpenAI-compatible endpoint and
    `OPENAI_MODEL` to a Gemini model name. For OpenAI, set `OPENAI_MODEL` only.
 3. `python ingest.py` (builds the index from `docs/`)
-4. `python run_questions.py` (runs the 6 assessment questions, writes `answers_v2.md`)
+4. `python run_questions.py` (runs 6 test questions, writes `answers_v2.md`)
 
 Optional: `python agent_openai.py` (chat), `python run_extra.py` (8 extra tests),
 `python pitch.py` (pitch outline). Set `PROMPT` to `v1` or `v2` to choose the prompt.
 
 ## Files
-- `docs/`: the five sample documents from the assessment appendix
-- `answers_v1.md`, `answers_v1_run2.md`: the six questions with the first prompt, run twice
-  to see how much the same prompt varies between runs
-- `answers_v2.md`: the six questions with the tightened prompt
-- `extra_answers_v1.md`, `extra_answers_v2.md`: eight extra tests I added, both prompts
-- `pitch.md`: pitch outline for the stretch task (with its problems noted below)
+- `docs/`: the five fictional sample documents
+- `answers_v1.md`, `answers_v1_run2.md`: the six test questions with the first prompt, run
+  twice to see how much the same prompt varies between runs
+- `answers_v2.md`: the six test questions with the tightened prompt
+- `extra_answers_v1.md`, `extra_answers_v2.md`: eight extra tests, both prompts
+- `pitch.md`: a pitch outline drafted from the documents (with its problems noted below)
 
 ## Two prompts
 - **v1:** answer only from retrieved text, cite filenames, say "not found", and say which
@@ -58,9 +57,9 @@ Optional: `python agent_openai.py` (chat), `python run_extra.py` (8 extra tests)
   assumption with a Goa citation, searched once although asked to search several times,
   and missed the client's 9/10 rating as a credibility point.
 
-## Part D written answers
+## Analysis
 
-**Which answers were wrong or weak, and why?**
+**What went wrong in v1, and why**
 In v1, Q4 said the documents only mention vendors from Mumbai and Jaipur, but the rate
 sheet also lists a Goa vendor. Q3 added "flight delays are common in the monsoon", which
 the document does not say. Q1 and Q5 called a recap "authoritative", and in E5 the model
@@ -71,7 +70,7 @@ most of them, but it made Q1 worse: it treated a negotiated one-off price (55,00
 conflict with the list price (60,000). I tested on a small set with one run each, so these
 results are indicative only.
 
-**Question 5: what is the catch, how did my system handle it, how should it?**
+**The Stagecraft rate conflict (Q5)**
 The documents give two different day rates for Stagecraft Lights: 45,000 in the 2024 rate
 sheet (an official list) and 52,000 in a March 2025 event recap (a passing remark about a
 revision from April 2025). The question asks for the current rate, but the newer figure
@@ -81,7 +80,7 @@ confirming. It should show both figures with sources and dates, say 52,000 is th
 figure found but unconfirmed, tell the user to confirm with the vendor before quoting, and
 the company should keep one dated rate sheet as the source of truth.
 
-**What would change at 6,000 files instead of 5?**
+**What would change at 6,000 files instead of 5**
 With 5 documents, search returns almost everything, so ranking is never really tested.
 At 6,000 files I would add filters by tags such as city, year and document type, combine
 keyword and meaning-based search, and measure quality with a hand-made test set. I would
@@ -91,7 +90,7 @@ scanned files, permissions so people only see what they are allowed to, and a wa
 the index up to date as new files arrive.
 
 ## Limitations
-- Small test: 5 documents, 6 required and 8 extra questions, one run each. Model output
+- Small test: 5 documents, 6 core and 8 extra questions, one run each. Model output
   varies between runs. I wrote the extra tests after seeing v1's failures and tuned v2 on
   the same six questions, so the improvement may be overfitted.
 - No retry on rate limits (HTTP 429).
@@ -100,3 +99,7 @@ the index up to date as new files arrive.
 - No permissions, no parsing of decks, scans or photos, and ranking is barely tested with
   only 5 documents.
 
+## AI assistance
+Built with AI assistance (Claude), which wrote the starter code and helped analyse the
+results. I ran the pipeline, fixed my setup and API problems, and tested two prompt versions
+on the six core and eight extra questions.
